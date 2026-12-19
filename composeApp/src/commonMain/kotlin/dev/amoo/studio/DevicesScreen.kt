@@ -77,9 +77,9 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 	) {
 		val platforms = TestPlatform.entries.filter(state.hostPlatform::supports)
 		ThemeSingleChoiceSegmentedButtonRow(platforms.map { it.label }, platforms.indexOf(form.platform), { onEvent(StudioEvent.ChangeCreateDevicePlatform(platforms[it])) })
-		FormTextField(form.name, { onEvent(StudioEvent.ChangeCreateDeviceName(it)) }, label = "Name", placeholder = if (form.platform == TestPlatform.Ios) "Amoo iPhone" else "Amoo Pixel", singleLine = true, modifier = Modifier.focusNextOnTab())
-		FormTextField(form.runtime, { onEvent(StudioEvent.ChangeCreateDeviceRuntime(it)) }, label = "Runtime / system image", placeholder = if (form.platform == TestPlatform.Ios) "iOS 26.0" else "android-36", singleLine = true, modifier = Modifier.focusNextOnTab())
-		FormTextField(form.deviceType, { onEvent(StudioEvent.ChangeCreateDeviceType(it)) }, label = "Device type", placeholder = if (form.platform == TestPlatform.Ios) "iPhone 17" else "pixel_9", singleLine = true, modifier = Modifier.focusNextOnTab())
+		FormTextField(form.name, { onEvent(StudioEvent.ChangeCreateDeviceName(it)) }, label = "Name", placeholder = if (form.platform == TestPlatform.Ios) "Amoo iPhone" else "Amoo Pixel", singleLine = true, modifier = Modifier.fillMaxWidth().focusNextOnTab())
+		FormTextField(form.runtime, { onEvent(StudioEvent.ChangeCreateDeviceRuntime(it)) }, label = "Runtime / system image", placeholder = if (form.platform == TestPlatform.Ios) "iOS 26.0" else "android-36", singleLine = true, modifier = Modifier.fillMaxWidth().focusNextOnTab())
+		FormTextField(form.deviceType, { onEvent(StudioEvent.ChangeCreateDeviceType(it)) }, label = "Device type", placeholder = if (form.platform == TestPlatform.Ios) "iPhone 17" else "pixel_9", singleLine = true, modifier = Modifier.fillMaxWidth().focusNextOnTab())
 		Text("Amoo validates installed runtimes and returns remediation when an image or device type is unavailable.", style = MaterialTheme.typography.bodySmall)
 	}
 }

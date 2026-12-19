@@ -1,14 +1,11 @@
 package dev.amoo.studio
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import io.github.maniramezan.kmpcomponents.ContentRow
 import io.github.maniramezan.kmpcomponents.EmptyState
 import io.github.maniramezan.kmpcomponents.FlowLayout
@@ -17,6 +14,7 @@ import io.github.maniramezan.kmpcomponents.MenuPicker
 import io.github.maniramezan.kmpcomponents.PillChip
 import io.github.maniramezan.kmpcomponents.PrimaryButton
 import io.github.maniramezan.kmpcomponents.ProgressIndicator
+import io.github.maniramezan.kmpcomponents.ScrollableForm
 import io.github.maniramezan.kmpcomponents.SecondaryButton
 import io.github.maniramezan.kmpcomponents.SectionCard
 import io.github.maniramezan.kmpcomponents.SectionHeader
@@ -61,7 +59,7 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 			val execution = state.testExecution
 			ProgressIndicator(execution.message, Modifier.fillMaxWidth(), progress = if (execution.totalOperations > 0) execution.currentOperation.toFloat() / execution.totalOperations else null)
 		}
-		Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(MaterialTheme.kmpSpacing.medium)) {
+		ScrollableForm(contentPadding = PaddingValues(bottom = MaterialTheme.kmpSpacing.extraLarge), verticalArrangement = Arrangement.spacedBy(MaterialTheme.kmpSpacing.medium)) {
 			FormTextField(state.test.name, { onEvent(StudioEvent.ChangeTestName(it)) }, label = "Test name", modifier = Modifier.fillMaxWidth().focusNextOnTab())
 			FormTextField(state.test.description, { onEvent(StudioEvent.ChangeTestDescription(it)) }, label = "What does this test cover?", modifier = Modifier.fillMaxWidth().focusNextOnTab(), singleLine = false)
 			FlowLayout {
@@ -88,7 +86,6 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 			operations.forEachIndexed { index, operation -> key("plan-$index-$operation") {
 				ContentRow("${index + 1}. $operation", trailingContent = { ThemeTextButton("Remove", { onEvent(StudioEvent.RemoveTestPlanOperation(index)) }, destructive = true) })
 			} }
-			Spacer(Modifier.height(16.dp))
 		}
 	}
 }

@@ -58,6 +58,18 @@ class SharedComponentsUiTest {
 	}
 
 	@Test
+	fun providerFormAcceptsABlankKeyButRequiresADisplayName() = runComposeUiTest {
+		var state by mutableStateOf(StudioState(providers = emptyList(), providerApiKeysLoaded = true, providerDraft = newProviderDraft().copy(name = "Work", model = "model", baseUrl = "https://api.example.test/v1", apiKey = Secret(""))))
+		setContent { Host { SettingsContent(state) { state = state.reduce(it) } } }
+
+		onNodeWithText("API key").performScrollTo().assertExists()
+		onNodeWithText("Save provider").performScrollTo().assertIsEnabled()
+		onNodeWithText("Display name").performScrollTo().replaceTextVerified("")
+		onNodeWithText("Save provider").performScrollTo().assertIsNotEnabled()
+		onNodeWithText("Required").performScrollTo().assertExists()
+	}
+
+	@Test
 	fun aLockedKeyRequiresSuccessfulRetryBeforeEditing() = runComposeUiTest {
 		val profile = newProviderDraft().copy(id = "a", name = "Work", model = "model")
 		val events = CallRecorder<StudioEvent>()

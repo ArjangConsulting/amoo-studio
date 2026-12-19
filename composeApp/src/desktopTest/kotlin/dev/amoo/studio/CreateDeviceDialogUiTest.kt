@@ -1,24 +1,36 @@
 package dev.amoo.studio
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.unit.Density
 import io.github.maniramezan.kmpcomponents.KmpTheme
 import io.github.maniramezan.kmpcomponents.LocalReduceMotionEnabled
 import io.github.maniramezan.testcommons.CallRecorder
+import io.github.maniramezan.testcommons.compose.assertMinimumTouchTarget
+import io.github.maniramezan.testcommons.compose.captureToPng
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -134,5 +146,51 @@ class CreateDeviceDialogUiTest {
 
 		assertTrue(StudioEvent.ConfirmCreateDevice in events.values())
 		assertEquals(listOf<CreateDeviceState?>(CreateDeviceState(TestPlatform.Android, "Test pixel", "android-36", "pixel_9")), seen)
+	}
+
+	@Test
+	fun actionsAndEveryFieldStayReachableAtTheMinimumWindowWithDoubleFontScale() =
+		assertDialogReachable(StudioPreferences.MIN_WINDOW_WIDTH, StudioPreferences.MIN_WINDOW_HEIGHT, fontScale = 2f)
+
+	@Test
+	fun actionsAndEveryFieldStayReachableInAVerySmallWindowAtNormalFontScale() =
+		assertDialogReachable(SMALL_WINDOW_WIDTH, SMALL_WINDOW_HEIGHT, fontScale = 1f)
+
+	@Test
+	fun actionsAndEveryFieldStayReachableInAVerySmallWindowWithDoubleFontScale() =
+		assertDialogReachable(SMALL_WINDOW_WIDTH, SMALL_WINDOW_HEIGHT, fontScale = 2f)
+
+	@Test
+	fun capturesTheDialogAtNormalAndDoubleFontScaleInTheMinimumWindow() {
+		val output = File("build/reports/ui-integration").apply { mkdirs() }
+		for ((name, fontScale) in listOf("1x" to 1f, "2x" to 2f)) {
+			runDesktopComposeUiTest(width = StudioPreferences.MIN_WINDOW_WIDTH, height = StudioPreferences.MIN_WINDOW_HEIGHT) {
+				val state = macCreateDeviceState()
+				setContent { ScaledHost(fontScale) { Surface(Modifier.fillMaxSize()) { CreateDeviceDialog(state, requireNotNull(state.createDevice)) {} } } }
+				onNodeWithText("Create").assertIsDisplayed()
+				File(output, "create-device-dialog-$name.png").writeBytes(onAllNodes(isRoot())[0].captureToPng())
+			}
+		}
+	}
+
+	@Composable private fun ScaledHost(fontScale: Float, content: @Composable () -> Unit) {
+		val density = LocalDensity.current
+		CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = fontScale)) { Host(content) }
+	}
+
+	private fun assertDialogReachable(width: Int, height: Int, fontScale: Float) = runDesktopComposeUiTest(width = width, height = height) {
+		val state = macCreateDeviceState()
+		setContent { ScaledHost(fontScale) { CreateDeviceDialog(state, requireNotNull(state.createDevice)) {} } }
+
+		onNodeWithText("Create").assertIsDisplayed().assertMinimumTouchTarget()
+		onNodeWithText("Cancel").assertIsDisplayed().assertMinimumTouchTarget()
+		for (label in listOf("Name", "Runtime / system image", "Device type")) onNodeWithText(label).performScrollTo().assertIsDisplayed()
+		onNodeWithText("Create").assertIsDisplayed()
+		onNodeWithText("Cancel").assertIsDisplayed()
+	}
+
+	private companion object {
+		const val SMALL_WINDOW_WIDTH = 480
+		const val SMALL_WINDOW_HEIGHT = 320
 	}
 }

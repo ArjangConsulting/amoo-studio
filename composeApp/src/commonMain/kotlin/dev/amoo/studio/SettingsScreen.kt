@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import io.github.maniramezan.kmpcomponents.ApiKeyRequirement
 import io.github.maniramezan.kmpcomponents.CheckStatus
 import io.github.maniramezan.kmpcomponents.CheckStatusLabels
 import io.github.maniramezan.kmpcomponents.CheckStatusRow
@@ -18,7 +19,9 @@ import io.github.maniramezan.kmpcomponents.NoticeCard
 import io.github.maniramezan.kmpcomponents.PrimaryButton
 import io.github.maniramezan.kmpcomponents.ProviderConfigurationForm
 import io.github.maniramezan.kmpcomponents.ProviderConfigurationLabels
+import io.github.maniramezan.kmpcomponents.ProviderConfigurationMode
 import io.github.maniramezan.kmpcomponents.ProviderConfigurationState
+import io.github.maniramezan.kmpcomponents.ProviderIdentitySource
 import io.github.maniramezan.kmpcomponents.SecondaryButton
 import io.github.maniramezan.kmpcomponents.SectionCard
 import io.github.maniramezan.kmpcomponents.SectionHeader
@@ -97,6 +100,9 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 	}
 }
 
+/** The provider name is a user-chosen display name (the Provider type picker is separate) and the API key may stay blank because an environment variable or the keychain can supply it. */
+private val ProviderEditorMode = ProviderConfigurationMode(identity = ProviderIdentitySource.EDITABLE, apiKey = ApiKeyRequirement.OPTIONAL)
+
 /** Renders the provider draft owned by StudioState through the shared validated form. */
 @Composable private fun ProviderEditor(draft: ProviderProfile, editing: Boolean, onEvent: (StudioEvent) -> Unit) {
 	val configuration = ProviderConfigurationState(draft.name, draft.baseUrl, draft.model, draft.apiKey.value)
@@ -107,7 +113,7 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 		ProviderConfigurationForm(
 			state = configuration,
 			onStateChange = { onEvent(StudioEvent.ChangeProviderDraft(draft.copy(name = it.providerName, baseUrl = it.baseUrl, model = it.model, apiKey = Secret(it.apiKey)))) },
-			apiKeyRequired = false,
+			mode = ProviderEditorMode,
 			showValidationErrors = true,
 			labels = ProviderConfigurationLabels(providerName = "Display name", apiKeyOptional = "API key", showSecret = "Show API key", hideSecret = "Hide API key"),
 		)
@@ -116,7 +122,7 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 		FlowLayout {
 			PrimaryButton(if (editing) "Save changes" else "Save provider", {
 				onEvent(StudioEvent.SaveProvider(draft.copy(id = if (editing) draft.id else providerId(draft.name, draft.model), name = draft.name.trim(), baseUrl = draft.baseUrl.trim(), model = draft.model.trim(), apiKeyEnvironmentVariable = draft.apiKeyEnvironmentVariable.trim())))
-			}, enabled = configuration.isValid(apiKeyRequired = false))
+			}, enabled = configuration.isValid(ProviderEditorMode))
 			if (editing) ThemeTextButton("Cancel", { onEvent(StudioEvent.CancelProviderEdit) })
 		}
 	}

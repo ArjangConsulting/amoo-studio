@@ -66,7 +66,48 @@ class SharedComponentsUiTest {
 		onNodeWithText("Save provider").performScrollTo().assertIsEnabled()
 		onNodeWithText("Display name").performScrollTo().replaceTextVerified("")
 		onNodeWithText("Save provider").performScrollTo().assertIsNotEnabled()
-		onNodeWithText("Required").performScrollTo().assertExists()
+		onAllNodesWithText("Required").assertCountEquals(0)
+		onNode(hasSetTextAction() and hasText("Display name")).requestFocus()
+		onNode(hasSetTextAction() and hasText("Base URL")).requestFocus()
+		onAllNodesWithText("Required").assertCountEquals(1)
+	}
+
+	@Test
+	fun aNewProviderFormShowsAFieldErrorOnlyAfterTheFieldIsLeft() = runComposeUiTest {
+		var state by mutableStateOf(StudioState(providers = emptyList(), providerApiKeysLoaded = true, providerDraft = newProviderDraft()))
+		setContent { Host { SettingsContent(state) { state = state.reduce(it) } } }
+
+		onNodeWithText("Save provider").performScrollTo().assertIsNotEnabled()
+		onAllNodesWithText("Required").assertCountEquals(0)
+		onNode(hasSetTextAction() and hasText("Model")).requestFocus()
+		onAllNodesWithText("Required").assertCountEquals(0)
+		onNode(hasSetTextAction() and hasText("Base URL")).requestFocus()
+		onAllNodesWithText("Required").assertCountEquals(1)
+		onNodeWithText("Save provider").performScrollTo().assertIsNotEnabled()
+	}
+
+	@Test
+	fun editingAStoredProviderShowsItsErrorsImmediately() = runComposeUiTest {
+		val profile = newProviderDraft().copy(id = "a", name = "Work", model = "model")
+		var state by mutableStateOf(StudioState(providers = listOf(profile), providerApiKeysLoaded = true, editingProviderId = profile.id, providerDraft = profile.copy(model = "")))
+		setContent { Host { SettingsContent(state) { state = state.reduce(it) } } }
+
+		onNodeWithText("Save changes").performScrollTo().assertIsNotEnabled()
+		onAllNodesWithText("Required").assertCountEquals(1)
+	}
+
+	@Test
+	fun savingANewProviderForgetsTheFieldsLeftInItsDraft() = runComposeUiTest {
+		var state by mutableStateOf(StudioState(providers = emptyList(), providerApiKeysLoaded = true, providerDraft = newProviderDraft().copy(name = "Work", model = "model")))
+		setContent { Host { SettingsContent(state) { state = state.reduce(it) } } }
+
+		onNode(hasSetTextAction() and hasText("Display name")).requestFocus()
+		onNode(hasSetTextAction() and hasText("Base URL")).requestFocus()
+		onNodeWithText("Save provider").performScrollTo().assertIsEnabled().performClick()
+
+		assertEquals(newProviderDraft(), state.providerDraft)
+		onNodeWithText("Save provider").performScrollTo().assertIsNotEnabled()
+		onAllNodesWithText("Required").assertCountEquals(0)
 	}
 
 	@Test

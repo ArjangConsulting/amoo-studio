@@ -1,6 +1,8 @@
 package dev.amoo.studio
 
 import io.github.maniramezan.processrpc.ProcessRpcState
+import io.github.maniramezan.testcommons.waitUntil
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonObject
@@ -717,7 +719,9 @@ class StudioControllerTest {
 		picker.project = File("/work/App.xcodeproj")
 		send(StudioEvent.ChooseProjectPath, StudioEvent.ChangeAppId("dev.app"), StudioEvent.ChangeSchemeOrModule("App"), StudioEvent.SelectProvider("ollama"), StudioEvent.SelectDevice("sim-1"))
 		assertEquals("/work/App.xcodeproj", state.projectPath)
-		delay(900)
+		// The save is debounced, so wait for what the next launch will read instead of for a fixed time.
+		val saved = PersistedSession("/work/App.xcodeproj", "dev.app", "App", "ollama", "sim-1")
+		waitUntil(5.seconds, observe = { StudioPreferences(preferences).loadSession() }, matching = { it == saved })
 
 		val relaunched = StudioControllerFixture(preferencesPath = preferencesPath)
 		try {

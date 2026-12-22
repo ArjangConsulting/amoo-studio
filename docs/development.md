@@ -67,7 +67,7 @@ operations on either host.
 
 ## Verification
 
-KMPComponents is pinned to `0.2.1`, and provider API keys use credential-keychain-kotlin `0.1.1`.
+KMPComponents is pinned to `0.5.0`, and provider API keys use credential-keychain-kotlin `0.1.1`.
 Their versions are managed in `gradle/libs.versions.toml`. API keys stay in the OS keychain;
 provider preferences contain only profile metadata. Keychain access runs on a serialized IO dispatcher.
 
@@ -121,7 +121,7 @@ cd ../amoo-studio
 AMOO_BINARY="$PWD/../mobile-testing/.build/debug/amoo" ./gradlew -PuseLocalCodeEditor=true :composeApp:run
 ```
 
-The smoke command verifies the handshake, health, device discovery, and MCP readiness against the
+The smoke command verifies the handshake, health, device discovery, and the MCP status reply against the
 real backend. Continue the interactive E2E pass in Studio by selecting the discovered device,
 building/installing the sample app, saving and reopening an `.amootest`, and running its plan.
 

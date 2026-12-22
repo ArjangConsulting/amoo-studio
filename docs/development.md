@@ -82,7 +82,7 @@ Generated-test panes use shared splitters with layout state in `StudioState`; un
 show a shared error state. Material 3 is supplied by KMPComponents' public dependency contract.
 Narrow windows and enlarged text switch generated-test panes to shared Steps / Source / Screenshot
 segments. Code editors retain left-to-right source ordering inside right-to-left application layouts.
-Device creation keeps its custom form dialog because the shared `ThemeDialog` accepts text content.
+Device creation uses the shared `ThemeDialog` content overload.
 
 The keychain retains the existing `amoo-studio` service/account namespace. Its desktop OS-command
 timeout is 60 seconds to allow access prompts. Failures are mapped from the library's reason enum

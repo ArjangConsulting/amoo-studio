@@ -3,7 +3,7 @@
 ## Ownership
 
 Amoo Studio owns Compose UI, presentation state, desktop packaging, and user preferences. The
-Swift Amoo executable owns device automation, companion management, MCP tools, model integration,
+Swift Amoo executable owns device automation, companion management, model integration,
 sessions, reports, and artifacts.
 
 Studio owns the versioned `.amootest` presentation format and provider profile preferences. Profiles

@@ -1,9 +1,6 @@
 package dev.amoo.studio
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -11,15 +8,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.unit.dp
 import io.github.maniramezan.kmpcomponents.FlowLayout
 import io.github.maniramezan.kmpcomponents.FormTextField
 import io.github.maniramezan.kmpcomponents.InlineProgressIndicator
 import io.github.maniramezan.kmpcomponents.PrimaryButton
+import io.github.maniramezan.kmpcomponents.ScrollableForm
 import io.github.maniramezan.kmpcomponents.SecondaryButton
 import io.github.maniramezan.kmpcomponents.SectionHeader
 import io.github.maniramezan.kmpcomponents.SelectableCard
 import io.github.maniramezan.kmpcomponents.StatusTone
+import io.github.maniramezan.kmpcomponents.ThemeDialog
+import io.github.maniramezan.kmpcomponents.ThemeDialogAction
+import io.github.maniramezan.kmpcomponents.ThemeDialogActionEmphasis
 import io.github.maniramezan.kmpcomponents.ThemeHorizontalDivider
 import io.github.maniramezan.kmpcomponents.ThemeSingleChoiceSegmentedButtonRow
 import io.github.maniramezan.kmpcomponents.ThemeTextButton
@@ -34,7 +34,7 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 	val canBuild = state.connection.supports("apps.buildInstallRun")
 	val canReinstall = state.connection.supports("apps.reinstallRun")
 	val canResetData = state.connection.supports("apps.resetData")
-	Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(MaterialTheme.kmpSpacing.medium)) {
+	ScrollableForm(contentPadding = PaddingValues(bottom = MaterialTheme.kmpSpacing.extraLarge), verticalArrangement = Arrangement.spacedBy(MaterialTheme.kmpSpacing.medium)) {
 		FlowLayout {
 			PrimaryButton("Refresh devices", { onEvent(StudioEvent.RefreshDevices) }, enabled = canListDevices && state.deviceOperation is DeviceOperation.Idle)
 			SecondaryButton("Create device", { onEvent(StudioEvent.RequestCreateDevice) }, enabled = state.connection.supports("devices.create") && state.deviceOperation is DeviceOperation.Idle)
@@ -63,27 +63,23 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 		}
 		if (selected != null && !state.hostPlatform.supports(selected.platform)) Text("${selected.platform.label} workflows require macOS. Amoo Studio on ${state.hostPlatform.label} supports Android targets.", color = MaterialTheme.colorScheme.error)
 		state.lastBuildArtifact?.let { Text("Last artifact: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-		Spacer(Modifier.height(16.dp))
 	}
 }
 
 @Composable internal fun CreateDeviceDialog(state: StudioState, form: CreateDeviceState, onEvent: (StudioEvent) -> Unit) {
-	AlertDialog(
+	ThemeDialog(
+		title = "Create simulator or emulator",
 		onDismissRequest = { onEvent(StudioEvent.CancelCreateDevice) },
-		title = { Text("Create simulator or emulator") },
-		text = { Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.kmpSpacing.small)) {
-			Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.kmpSpacing.small)) {
-				val platforms = TestPlatform.entries.filter(state.hostPlatform::supports)
-				ThemeSingleChoiceSegmentedButtonRow(platforms.map { it.label }, platforms.indexOf(form.platform), { onEvent(StudioEvent.ChangeCreateDevicePlatform(platforms[it])) })
-			}
-			FormTextField(form.name, { onEvent(StudioEvent.ChangeCreateDeviceName(it)) }, label = "Name", placeholder = if (form.platform == TestPlatform.Ios) "Amoo iPhone" else "Amoo Pixel", singleLine = true, modifier = Modifier.focusNextOnTab())
-			FormTextField(form.runtime, { onEvent(StudioEvent.ChangeCreateDeviceRuntime(it)) }, label = "Runtime / system image", placeholder = if (form.platform == TestPlatform.Ios) "iOS 26.0" else "android-36", singleLine = true, modifier = Modifier.focusNextOnTab())
-			FormTextField(form.deviceType, { onEvent(StudioEvent.ChangeCreateDeviceType(it)) }, label = "Device type", placeholder = if (form.platform == TestPlatform.Ios) "iPhone 17" else "pixel_9", singleLine = true, modifier = Modifier.focusNextOnTab())
-			Text("Amoo validates installed runtimes and returns remediation when an image or device type is unavailable.", style = MaterialTheme.typography.bodySmall)
-		} },
-		confirmButton = { PrimaryButton("Create", { onEvent(StudioEvent.ConfirmCreateDevice) }, enabled = form.name.isNotBlank() && form.runtime.isNotBlank() && form.deviceType.isNotBlank()) },
-		dismissButton = { ThemeTextButton("Cancel", { onEvent(StudioEvent.CancelCreateDevice) }) },
-	)
+		confirmAction = ThemeDialogAction("Create", { onEvent(StudioEvent.ConfirmCreateDevice) }, enabled = form.name.isNotBlank() && form.runtime.isNotBlank() && form.deviceType.isNotBlank()),
+		dismissAction = ThemeDialogAction("Cancel", { onEvent(StudioEvent.CancelCreateDevice) }, emphasis = ThemeDialogActionEmphasis.TEXT),
+	) {
+		val platforms = TestPlatform.entries.filter(state.hostPlatform::supports)
+		ThemeSingleChoiceSegmentedButtonRow(platforms.map { it.label }, platforms.indexOf(form.platform), { onEvent(StudioEvent.ChangeCreateDevicePlatform(platforms[it])) })
+		FormTextField(form.name, { onEvent(StudioEvent.ChangeCreateDeviceName(it)) }, label = "Name", placeholder = if (form.platform == TestPlatform.Ios) "Amoo iPhone" else "Amoo Pixel", singleLine = true, modifier = Modifier.fillMaxWidth().focusNextOnTab())
+		FormTextField(form.runtime, { onEvent(StudioEvent.ChangeCreateDeviceRuntime(it)) }, label = "Runtime / system image", placeholder = if (form.platform == TestPlatform.Ios) "iOS 26.0" else "android-36", singleLine = true, modifier = Modifier.fillMaxWidth().focusNextOnTab())
+		FormTextField(form.deviceType, { onEvent(StudioEvent.ChangeCreateDeviceType(it)) }, label = "Device type", placeholder = if (form.platform == TestPlatform.Ios) "iPhone 17" else "pixel_9", singleLine = true, modifier = Modifier.fillMaxWidth().focusNextOnTab())
+		Text("Amoo validates installed runtimes and returns remediation when an image or device type is unavailable.", style = MaterialTheme.typography.bodySmall)
+	}
 }
 
 @Composable private fun DeviceCard(device: StudioDevice, selected: Boolean, canStart: Boolean, onEvent: (StudioEvent) -> Unit) {

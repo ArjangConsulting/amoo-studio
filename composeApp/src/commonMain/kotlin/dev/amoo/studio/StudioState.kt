@@ -49,7 +49,6 @@ data class StudioState(
 	val lastBuildArtifact: String? = null,
 	val pendingApproval: PendingApproval? = null,
 	val createDevice: CreateDeviceState? = null,
-	val mcpStatus: McpStatus = McpStatus.Unknown,
 	val testExportInProgress: Boolean = false,
 	val amooInstall: AmooInstallState = AmooInstallState.Idle,
 	val mirror: DeviceMirrorState = DeviceMirrorState(),
@@ -83,13 +82,6 @@ sealed interface AmooInstallState {
 	data object Idle : AmooInstallState
 	data object Running : AmooInstallState
 	data class Failed(val message: String) : AmooInstallState
-}
-
-sealed interface McpStatus {
-	data object Unknown : McpStatus
-	data object Checking : McpStatus
-	data class Ready(val transport: String, val arguments: List<String>) : McpStatus
-	data class Unavailable(val reason: String) : McpStatus
 }
 
 enum class ThemeMode(val label: String) { System("System"), Light("Light"), Dark("Dark") }
@@ -383,10 +375,6 @@ sealed interface StudioEvent {
 	data object DismissConsoleRecording : StudioEvent
 	data object GenerateConsoleTest : StudioEvent
 	data class ShowNotice(val message: String?, val tone: NoticeTone = NoticeTone.Info) : StudioEvent
-	data object CopyMcpConfiguration : StudioEvent
-	data object RefreshMcpStatus : StudioEvent
-	data class McpStatusLoaded(val transport: String, val arguments: List<String>) : StudioEvent
-	data class McpStatusFailed(val reason: String) : StudioEvent
 	data object RefreshDevices : StudioEvent
 	data class DevicesLoaded(val devices: List<StudioDevice>) : StudioEvent
 	data class SelectDevice(val id: String) : StudioEvent
@@ -496,7 +484,7 @@ private fun StudioState.reduceEvent(event: StudioEvent): StudioState = when (eve
 	StudioEvent.RequestQuit -> guardingUnsavedTest(DiscardContinuation.Quit)
 	StudioEvent.ShowAbout -> copy(aboutVisible = true)
 	StudioEvent.DismissAbout -> copy(aboutVisible = false)
-	StudioEvent.RevealLogs, StudioEvent.SaveTest, StudioEvent.SaveTestAs, StudioEvent.CopyMcpConfiguration, is StudioEvent.OpenReportArtifact -> this
+	StudioEvent.RevealLogs, StudioEvent.SaveTest, StudioEvent.SaveTestAs, is StudioEvent.OpenReportArtifact -> this
 	is StudioEvent.TestLoaded -> copy(test = event.test, testPath = event.path, isTestDirty = false, section = StudioSection.Tests, notice = Notice.success("Opened ${event.path}"))
 	is StudioEvent.TestSaved -> copy(testPath = event.path, isTestDirty = false, notice = Notice.success("Saved ${event.path}"))
 	is StudioEvent.ChangeTestName -> copy(test = test.copy(name = event.value), isTestDirty = true)
@@ -625,9 +613,6 @@ private fun StudioState.reduceEvent(event: StudioEvent): StudioState = when (eve
 	is StudioEvent.ConsoleRecordingFailed, StudioEvent.ConsoleRecordingInterrupted, StudioEvent.DismissConsoleRecording, StudioEvent.GenerateConsoleTest,
 	-> reduceConsoleRecording(event)
 	is StudioEvent.ShowNotice -> copy(notice = event.message?.let { Notice(it, event.tone) })
-	StudioEvent.RefreshMcpStatus -> copy(mcpStatus = McpStatus.Checking)
-	is StudioEvent.McpStatusLoaded -> copy(mcpStatus = McpStatus.Ready(event.transport, event.arguments))
-	is StudioEvent.McpStatusFailed -> copy(mcpStatus = McpStatus.Unavailable(event.reason))
 	StudioEvent.RefreshDevices -> copy(deviceOperation = DeviceOperation.Working("Discovering devices…"))
 	is StudioEvent.DevicesLoaded -> copy(devices = event.devices, deviceOperation = DeviceOperation.Idle, selectedDeviceId = selectedDeviceId?.takeIf { id -> event.devices.any { it.id == id } })
 	is StudioEvent.SelectDevice -> copy(selectedDeviceId = event.id)

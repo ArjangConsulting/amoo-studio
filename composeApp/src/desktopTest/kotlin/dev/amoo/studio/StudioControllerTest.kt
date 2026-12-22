@@ -710,17 +710,7 @@ class StudioControllerTest {
 		awaitState { it.noticeMessage == "Export cancelled" }
 	}
 
-	// MARK: MCP and session persistence
-
-	@Test
-	fun `MCP readiness is read from Amoo`() = fixture {
-		connect("mcp.status")
-		rpc.reply("mcp.status", ok("""{"available":true,"transport":"stdio","arguments":["mcp","serve"]}"""))
-
-		send(StudioEvent.SelectSection(StudioSection.Settings))
-
-		assertEquals(McpStatus.Ready("stdio", listOf("mcp", "serve")), awaitState { it.mcpStatus is McpStatus.Ready }.mcpStatus)
-	}
+	// MARK: Session persistence
 
 	@Test
 	fun `the working context is restored by the next launch`() = fixture {

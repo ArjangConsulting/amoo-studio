@@ -67,13 +67,13 @@ operations on either host.
 
 ## Verification
 
-KMPComponents is pinned to `0.2.1`, and provider API keys use credential-keychain-kotlin `0.1.1`.
+KMPComponents is pinned to `0.6.0`, and provider API keys use credential-keychain-kotlin `0.1.1`.
 Their versions are managed in `gradle/libs.versions.toml`. API keys stay in the OS keychain;
 provider preferences contain only profile metadata. Keychain access runs on a serialized IO dispatcher.
 
 The shared UI uses KMPComponents for navigation, confirmation dialogs, pane splitting, screenshot
 zoom, provider configuration and secret visibility, theme selection, selection cards, notices,
-disclosures, progress, buttons, and form fields. Conversation rendering uses `ChatLog` and
+disclosures, progress, buttons, form fields, and scrollable forms. Conversation rendering uses `ChatLog` and
 `ChatComposer`; agent execution details have their own Run activity segment. Provider drafts live in
 `StudioState`, and shared controls emit `StudioEvent` actions. Generated source copying uses
 `CopyButton` for clipboard feedback. App-specific code retains protocol readiness, approvals,
@@ -82,7 +82,12 @@ Generated-test panes use shared splitters with layout state in `StudioState`; un
 show a shared error state. Material 3 is supplied by KMPComponents' public dependency contract.
 Narrow windows and enlarged text switch generated-test panes to shared Steps / Source / Screenshot
 segments. Code editors retain left-to-right source ordering inside right-to-left application layouts.
-Device creation keeps its custom form dialog because the shared `ThemeDialog` accepts text content.
+Device creation uses the shared `ThemeDialog` content overload.
+
+UI verification is desktop UI tests at several window sizes and font scales plus keyboard traversal.
+Dialog dismissal is tested through a navigation back input, because key events do not reach the
+dialog layer in these tests; dialog captures use a filled host surface. Mobile and soft-keyboard
+checks are not applicable to this desktop-only app.
 
 The keychain retains the existing `amoo-studio` service/account namespace. Its desktop OS-command
 timeout is 60 seconds to allow access prompts. Failures are mapped from the library's reason enum
@@ -121,7 +126,7 @@ cd ../amoo-studio
 AMOO_BINARY="$PWD/../mobile-testing/.build/debug/amoo" ./gradlew -PuseLocalCodeEditor=true :composeApp:run
 ```
 
-The smoke command verifies the handshake, health, device discovery, and the MCP status reply against the
+The smoke command verifies the handshake, health, and device discovery against the
 real backend. Continue the interactive E2E pass in Studio by selecting the discovered device,
 building/installing the sample app, saving and reopening an `.amootest`, and running its plan.
 

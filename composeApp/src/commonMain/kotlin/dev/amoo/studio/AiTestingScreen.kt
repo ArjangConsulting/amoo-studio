@@ -32,6 +32,7 @@ import io.github.maniramezan.kmpcomponents.ChatMessageState
 import io.github.maniramezan.kmpcomponents.ContentRow
 import io.github.maniramezan.kmpcomponents.DisclosureCard
 import io.github.maniramezan.kmpcomponents.FlowLayout
+import io.github.maniramezan.kmpcomponents.FollowLatestEffect
 import io.github.maniramezan.kmpcomponents.InlineProgressIndicator
 import io.github.maniramezan.kmpcomponents.MenuPicker
 import io.github.maniramezan.kmpcomponents.NoticeCard
@@ -46,7 +47,6 @@ import io.github.maniramezan.kmpcomponents.ThemeCard
 import io.github.maniramezan.kmpcomponents.ThemeTextButton
 import io.github.maniramezan.kmpcomponents.TonalBadge
 import io.github.maniramezan.kmpcomponents.kmpSpacing
-import io.github.maniramezan.kmpcomponents.rememberReduceMotionEnabled
 import io.github.maniramezan.kmpcomponents.rememberTypewriterReveal
 
 /** Highlights `name=value` arguments in the agent timeline. */
@@ -120,21 +120,18 @@ private val AmooArgumentRules = tokenRules("amoo-arguments") {
 @Composable private fun AgentActivity(state: StudioState, run: AgentRunState, onEvent: (StudioEvent) -> Unit) {
 	val listState = rememberLazyListState()
 	val timeline = remember(run.events) { run.timeline() }
-	val followLatest = remember(timeline, run.streamingText) { !listState.canScrollForward }
-	val reduceMotion = rememberReduceMotionEnabled()
-	LaunchedEffect(timeline.size, run.streamingText, followLatest) {
-		val last = listState.layoutInfo.totalItemsCount - 1
-		if (followLatest && last >= 0) {
-			if (reduceMotion) listState.scrollToItem(last) else listState.animateScrollToItem(last)
-		}
-	}
+	val streaming = run.streamingText.isNotEmpty()
+	// Revealed here rather than in the streaming item: the card grows as text is revealed, after the streamed text changed, so the reveal is what must be followed.
+	val revealed = rememberTypewriterReveal(run.streamingText)
+	FollowLatestEffect(
+		listState = listState,
+		itemCount = 1 + timeline.size + if (streaming) 1 else 0,
+		latestItemVersion = if (streaming) revealed.value.length else timeline.lastOrNull(),
+	)
 	LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(MaterialTheme.kmpSpacing.small)) {
 		item(key = "run-${run.runId}") { AgentRunHeader(run) }
 		items(timeline, key = { it.key }) { item -> AgentTimelineCard(item, run, state.pendingApproval, onEvent) }
-		if (run.streamingText.isNotEmpty()) item(key = "streaming") {
-			val revealed by rememberTypewriterReveal(run.streamingText)
-			AssistantContextCard("Amoo", body = AssistantContextBody(revealed))
-		}
+		if (streaming) item(key = "streaming") { AssistantContextCard("Amoo", body = AssistantContextBody(revealed.value)) }
 	}
 }
 

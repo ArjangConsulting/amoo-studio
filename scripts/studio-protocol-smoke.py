@@ -72,8 +72,11 @@ def main() -> int:
         health = call(process, 2, "system.health")
         devices = call(process, 3, "devices.list").get("devices", [])
         mcp = call(process, 4, "mcp.status")
-        if health.get("status") != "ready" or not mcp.get("available"):
-            raise RuntimeError("Amoo health or MCP readiness check failed")
+        if health.get("status") != "ready":
+            raise RuntimeError(f"Amoo health check failed: {health}")
+        # Amoo may run no MCP server, so only the shape of the reply is part of the protocol.
+        if not isinstance(mcp.get("available"), bool) or "transport" not in mcp:
+            raise RuntimeError(f"Malformed mcp.status reply: {mcp}")
         running = next((device for device in devices if device.get("status") == "Running"), None)
         if args.exercise_tools and not running:
             available = next((device for device in devices if device.get("status") == "Available"), None)

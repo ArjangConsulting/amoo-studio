@@ -15,6 +15,7 @@ import io.github.maniramezan.kmpcomponents.InlineProgressIndicator
 import io.github.maniramezan.kmpcomponents.MenuPicker
 import io.github.maniramezan.kmpcomponents.NoticeCard
 import io.github.maniramezan.kmpcomponents.PrimaryButton
+import io.github.maniramezan.kmpcomponents.ProviderConfigurationField
 import io.github.maniramezan.kmpcomponents.ProviderConfigurationForm
 import io.github.maniramezan.kmpcomponents.ScrollableForm
 import io.github.maniramezan.kmpcomponents.ProviderConfigurationLabels
@@ -102,9 +103,14 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 /** The provider name is a user-chosen display name (the Provider type picker is separate) and the API key may stay blank because an environment variable or the keychain can supply it. */
 private val ProviderEditorMode = ProviderConfigurationMode(identity = ProviderIdentitySource.EDITABLE, apiKey = ApiKeyRequirement.OPTIONAL)
 
-/** Renders the provider draft owned by StudioState through the shared validated form. */
+/**
+ * Renders the provider draft owned by StudioState through the shared validated form. A new provider shows a field's error only after
+ * the user leaves that field; an edited profile shows every error at once because a stored profile can be invalid before any input.
+ */
 @Composable private fun ProviderEditor(draft: ProviderProfile, editing: Boolean, onEvent: (StudioEvent) -> Unit) {
 	val configuration = ProviderConfigurationState(draft.name, draft.baseUrl, draft.model, draft.apiKey.value)
+	// Fields the user has left; transient visual state cleared on save because saving a new provider keeps this editor's key unchanged.
+	var leftFields by remember { mutableStateOf(emptySet<ProviderConfigurationField>()) }
 	SectionCard(if (editing) "Edit ${draft.name}" else "Add provider", Modifier.fillMaxWidth()) {
 		MenuPicker(ProviderKind.entries, draft.kind, { kind ->
 			onEvent(StudioEvent.ChangeProviderDraft(if (kind == ProviderKind.Custom) draft.copy(kind = kind) else draft.copy(kind = kind, baseUrl = kind.defaultBaseUrl, apiKeyEnvironmentVariable = kind.defaultApiKeyEnvironmentVariable)))
@@ -113,13 +119,16 @@ private val ProviderEditorMode = ProviderConfigurationMode(identity = ProviderId
 			state = configuration,
 			onStateChange = { onEvent(StudioEvent.ChangeProviderDraft(draft.copy(name = it.providerName, baseUrl = it.baseUrl, model = it.model, apiKey = Secret(it.apiKey)))) },
 			mode = ProviderEditorMode,
-			showValidationErrors = true,
+			showValidationErrors = editing,
 			labels = ProviderConfigurationLabels(providerName = "Display name", apiKeyOptional = "API key", showSecret = "Show API key", hideSecret = "Hide API key"),
+			showErrorsFor = leftFields,
+			onFieldFocusLost = { leftFields = leftFields + it },
 		)
 		Text("API keys are stored in the OS keychain, never in plain text.", style = MaterialTheme.typography.bodySmall)
 		FormTextField(draft.apiKeyEnvironmentVariable, { onEvent(StudioEvent.ChangeProviderDraft(draft.copy(apiKeyEnvironmentVariable = it))) }, "API key environment variable (fallback)", modifier = Modifier.fillMaxWidth().focusNextOnTab(), supportingText = "Optional. Used when no API key above is set.")
 		FlowLayout {
 			PrimaryButton(if (editing) "Save changes" else "Save provider", {
+				leftFields = emptySet()
 				onEvent(StudioEvent.SaveProvider(draft.copy(id = if (editing) draft.id else providerId(draft.name, draft.model), name = draft.name.trim(), baseUrl = draft.baseUrl.trim(), model = draft.model.trim(), apiKeyEnvironmentVariable = draft.apiKeyEnvironmentVariable.trim())))
 			}, enabled = configuration.isValid(ProviderEditorMode))
 			if (editing) ThemeTextButton("Cancel", { onEvent(StudioEvent.CancelProviderEdit) })

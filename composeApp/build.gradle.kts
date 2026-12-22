@@ -79,6 +79,7 @@ kotlin {
 			dependencies {
 				implementation(kotlin("test"))
 				implementation(libs.compose.ui.test)
+				implementation(libs.navigationevent.compose)
 				implementation(libs.testcommons.core)
 				implementation(libs.testcommons.compose)
 			}

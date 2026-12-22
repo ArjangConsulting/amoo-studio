@@ -84,6 +84,11 @@ Narrow windows and enlarged text switch generated-test panes to shared Steps / S
 segments. Code editors retain left-to-right source ordering inside right-to-left application layouts.
 Device creation uses the shared `ThemeDialog` content overload.
 
+UI verification is desktop UI tests at several window sizes and font scales plus keyboard traversal.
+Dialog dismissal is tested through a navigation back input, because key events do not reach the
+dialog layer in these tests; dialog captures use a filled host surface. Mobile and soft-keyboard
+checks are not applicable to this desktop-only app.
+
 The keychain retains the existing `amoo-studio` service/account namespace. Its desktop OS-command
 timeout is 60 seconds to allow access prompts. Failures are mapped from the library's reason enum
 to remediation without displaying raw diagnostics. Read failures block edits and replacement saves;

@@ -4,10 +4,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -15,16 +17,20 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.github.maniramezan.kmpcomponents.KmpTheme
 import io.github.maniramezan.kmpcomponents.LocalReduceMotionEnabled
 import io.github.maniramezan.testcommons.CallRecorder
@@ -121,6 +127,42 @@ class CreateDeviceDialogUiTest {
 
 		assertEquals(listOf<StudioEvent>(StudioEvent.CancelCreateDevice), events.values())
 		assertEquals(null, state.createDevice)
+	}
+
+	@Test
+	fun aBackEventEmitsCancelAndDismissesTheForm() = runComposeUiTest {
+		val events = CallRecorder<StudioEvent>()
+		val back = DirectNavigationEventInput()
+		var state by mutableStateOf(macCreateDeviceState())
+		setContent { Host { BackInput(back) { state.createDevice?.let { form -> CreateDeviceDialog(state, form) { events.record(it); state = state.reduce(it) } } } } }
+
+		runOnIdle { back.backCompleted() }
+		waitForIdle()
+
+		assertEquals(listOf<StudioEvent>(StudioEvent.CancelCreateDevice), events.values())
+		assertEquals(null, state.createDevice)
+	}
+
+	@Test
+	fun anOutsideClickEmitsCancelAndDismissesTheForm() = runComposeUiTest {
+		val events = CallRecorder<StudioEvent>()
+		var state by mutableStateOf(macCreateDeviceState())
+		setContent { Host { state.createDevice?.let { form -> CreateDeviceDialog(state, form) { events.record(it); state = state.reduce(it) } } } }
+
+		onAllNodes(isRoot())[1].performTouchInput { click(Offset(1f, 1f)) }
+		waitForIdle()
+
+		assertEquals(listOf<StudioEvent>(StudioEvent.CancelCreateDevice), events.values())
+		assertEquals(null, state.createDevice)
+	}
+
+	@Composable private fun BackInput(input: DirectNavigationEventInput, content: @Composable () -> Unit) {
+		val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
+		DisposableEffect(dispatcher) {
+			dispatcher.addInput(input)
+			onDispose { dispatcher.removeInput(input) }
+		}
+		content()
 	}
 
 	@Test

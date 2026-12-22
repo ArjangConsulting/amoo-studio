@@ -24,9 +24,9 @@ by checksum, and runs the extracted `amoo`. That copy finds the prebuilt compani
 users never compile companion apps. `composeApp/app-resources/README.md` explains why the archive
 is not unpacked into the app bundle.
 
-The workflow takes only the Amoo tag as input. It reads the Studio version from `studioVersion` in
-`gradle.properties`, requires it to be bare SemVer, and fails when a release or tag with that name
-already exists. It runs `desktopTest` and `koverVerify` first, and after packaging launches the
+The workflow takes no inputs. It reads the Studio version from `studioVersion` and the Amoo version
+from `amooVersion` in `gradle.properties`, requires both to be bare SemVer, and fails when a release
+or tag named after the Studio version already exists. It runs `desktopTest` and `koverVerify` first, and after packaging launches the
 packaged app (under Xvfb on Linux) and waits for `handshake.ok` in Studio's own log, so a package
 that cannot start its embedded Amoo never reaches the draft release. The draft carries a
 `SHA256SUMS` file for every artifact. Signing and notarization are not wired up yet; until they are,
@@ -37,6 +37,10 @@ release that publishes prebuilt companions and tarball checksums. Amoo 0.2.1 has
 cannot be embedded. The workflow creates a draft GitHub release so the artifacts and platform
 signing can be reviewed before publication. Runtime compatibility is still validated by
 `system.handshake`; version pinning is not a substitute for protocol negotiation.
+
+CI runs the protocol smoke test against the same `amooVersion`. To move to a newer Amoo, run
+`./scripts/bump-amoo.sh` (or pass a version). It pins the release, verifies its checksum and runs the
+smoke test against it; if that fails, fix Studio in the same commit as the new pin.
 
 CI packages without embedding Amoo so pull requests can validate `jpackage` independently of an Amoo
 release. The release workflow additionally runs `verifyEmbeddedAmoo`, which checks the archive's checksum

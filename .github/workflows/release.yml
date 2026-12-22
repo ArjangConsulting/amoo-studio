@@ -2,11 +2,6 @@ name: Release
 
 on:
   workflow_dispatch:
-    inputs:
-      amoo_tag:
-        description: Amoo release tag (bare SemVer, for example 0.3.0) whose verified runtime will be embedded
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -20,12 +15,12 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
+      amoo_version: ${{ steps.version.outputs.amoo_version }}
     env:
       GH_TOKEN: ${{ github.token }}
-      AMOO_TAG: ${{ inputs.amoo_tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Read and validate the release version
+      - name: Read and validate the release versions
         id: version
         shell: bash
         run: |
@@ -33,12 +28,14 @@ jobs:
           semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$'
           version="$(sed -n 's/^studioVersion=//p' gradle.properties)"
           [[ "$version" =~ $semver ]] || { echo "studioVersion '$version' in gradle.properties is not bare SemVer"; exit 1; }
-          [[ "$AMOO_TAG" =~ $semver ]] || { echo "amoo_tag '$AMOO_TAG' is not bare SemVer"; exit 1; }
+          amoo_version="$(sed -n 's/^amooVersion=//p' gradle.properties)"
+          [[ "$amoo_version" =~ $semver ]] || { echo "amooVersion '$amoo_version' in gradle.properties is not bare SemVer"; exit 1; }
           if gh release view "$version" > /dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$version" > /dev/null 2>&1; then
             echo "A release or tag named $version already exists; bump studioVersion in gradle.properties first"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "amoo_version=$amoo_version" >> "$GITHUB_OUTPUT"
 
   verify:
     needs: prepare
@@ -83,8 +80,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       GH_TOKEN: ${{ github.token }}
-      AMOO_ASSET: amoo-${{ inputs.amoo_tag }}-${{ matrix.amoo_flavor }}.tar.gz
-      AMOO_TAG: ${{ inputs.amoo_tag }}
+      AMOO_ASSET: amoo-${{ needs.prepare.outputs.amoo_version }}-${{ matrix.amoo_flavor }}.tar.gz
+      AMOO_TAG: ${{ needs.prepare.outputs.amoo_version }}
       LAUNCHER: ${{ matrix.launcher }}
       LOG_DIRECTORY: ${{ matrix.log_directory }}
     steps:

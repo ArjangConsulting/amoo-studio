@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Download the latest verified Amoo release
+      - name: Download the pinned Amoo release
         # The release tarball is what Studio embeds. Homebrew is avoided: its bottle relinking can
         # fail on runners for reasons unrelated to the protocol under test.
         env:
@@ -57,7 +57,9 @@ jobs:
           set -euo pipefail
           dir="$RUNNER_TEMP/amoo"
           mkdir -p "$dir"
-          gh release download --repo ArjangConsulting/mobile-testing --pattern 'amoo-*-linux-static.tar.gz*' --dir "$dir"
+          version="$(sed -n 's/^amooVersion=//p' gradle.properties)"
+          test -n "$version"
+          gh release download "$version" --repo ArjangConsulting/mobile-testing --pattern 'amoo-*-linux-static.tar.gz*' --dir "$dir"
           (cd "$dir" && sha256sum -c ./*.sha256 && tar -xzf ./amoo-*-linux-static.tar.gz)
           test -x "$dir/amoo"
       - name: Exercise the real studio protocol

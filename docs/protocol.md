@@ -34,7 +34,6 @@ Current methods:
 | `tests.cancel` | Cancel a running backend task by run ID |
 | `tests.export` | Generate native test source from an authored typed test |
 | `reports.list` | List report summaries and artifact paths owned by Amoo |
-| `mcp.status` | Report MCP readiness, transport, and launch arguments |
 | `tools.catalog` | The console and plan vocabulary (`tools.catalog` capability) |
 | `repl.complete` | Complete a console line, including on-screen elements (`repl.complete`) |
 | `repl.validate` | Diagnostics for a console line (`repl.validate`) |
@@ -81,10 +80,6 @@ native code generation; Studio only asks the user where to save the returned sou
 `reports.list` returns `{ "reports": [...] }`; each report contains its stable ID, test name, status,
 start time, optional duration, device name, summary, and artifact paths. Studio renders these paths but
 does not move or reinterpret backend-owned artifacts.
-
-`mcp.status` returns availability, transport, and arguments for the backend's MCP server. Studio
-still resolves the packaged executable locally when generating client configuration and never proxies
-MCP traffic.
 
 ## Console catalog
 

@@ -44,9 +44,6 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 		SectionCard("Connect an AI", Modifier.fillMaxWidth(), description = "Configure OpenAI, Claude, Ollama, or an OpenAI-compatible provider.") {
 			SecondaryButton("Provider settings", { onEvent(StudioEvent.SelectSection(StudioSection.Settings)) })
 		}
-		SectionCard("Install MCP", Modifier.fillMaxWidth(), description = "Copy a client configuration that launches the bundled Amoo MCP server.") {
-			SecondaryButton("MCP settings", { onEvent(StudioEvent.SelectSection(StudioSection.Settings)) })
-		}
 	}
 }
 

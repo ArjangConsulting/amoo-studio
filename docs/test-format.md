@@ -1,7 +1,7 @@
 # Amoo test files
 
 Studio saves reusable test plans as UTF-8 JSON files with the `.amootest` extension. Version 1 is a
-presentation-owned interchange format: it describes intent and expectations but does not encode MCP
+presentation-owned interchange format: it describes intent and expectations but does not encode tool
 wire messages or platform-driver commands. When test execution is added to the Studio protocol, Amoo
 will translate these steps into its provider-neutral tools.
 
@@ -36,7 +36,7 @@ annotations. All three fields are optional so existing version 1 files remain va
 
 New plans use `compiledPlan.toolOperations`, an ordered list of stable operation IDs, Amoo tool names,
 and string arguments. Studio validates these operations before saving; Amoo remains responsible for
-executing them through the same driver/tool layer used by MCP. The older string `operations` array is
+executing them through the same driver/tool layer as the console. The older string `operations` array is
 still readable for compatibility but is not used to represent new mobile actions.
 
 Studio's Console and operation editor append validated mobile commands to

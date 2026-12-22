@@ -126,7 +126,7 @@ cd ../amoo-studio
 AMOO_BINARY="$PWD/../mobile-testing/.build/debug/amoo" ./gradlew -PuseLocalCodeEditor=true :composeApp:run
 ```
 
-The smoke command verifies the handshake, health, device discovery, and the MCP status reply against the
+The smoke command verifies the handshake, health, and device discovery against the
 real backend. Continue the interactive E2E pass in Studio by selecting the discovered device,
 building/installing the sample app, saving and reopening an `.amootest`, and running its plan.
 

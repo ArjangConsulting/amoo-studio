@@ -71,12 +71,8 @@ def main() -> int:
             raise RuntimeError(f"Unsupported Studio protocol: {handshake.get('protocolVersion')}")
         health = call(process, 2, "system.health")
         devices = call(process, 3, "devices.list").get("devices", [])
-        mcp = call(process, 4, "mcp.status")
         if health.get("status") != "ready":
             raise RuntimeError(f"Amoo health check failed: {health}")
-        # Amoo may run no MCP server, so only the shape of the reply is part of the protocol.
-        if not isinstance(mcp.get("available"), bool) or "transport" not in mcp:
-            raise RuntimeError(f"Malformed mcp.status reply: {mcp}")
         running = next((device for device in devices if device.get("status") == "Running"), None)
         if args.exercise_tools and not running:
             available = next((device for device in devices if device.get("status") == "Available"), None)
@@ -116,7 +112,7 @@ def main() -> int:
             if not report or not report.get("artifacts") or not all(Path(path).is_file() for path in report["artifacts"]):
                 raise RuntimeError("Tool smoke passed without a readable screenshot artifact")
             print(f"PASS: real {running['platform']} tool execution produced {report['artifacts'][0]}")
-        print(f"PASS: Amoo {handshake.get('version')} protocol 1; {len(devices)} device(s); MCP {mcp.get('transport')}")
+        print(f"PASS: Amoo {handshake.get('version')} protocol 1; {len(devices)} device(s)")
         return 0
     finally:
         process.terminate()

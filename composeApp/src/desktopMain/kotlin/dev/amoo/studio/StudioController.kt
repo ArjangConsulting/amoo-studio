@@ -110,7 +110,6 @@ private fun ProviderProfile.toRequest(connection: ConnectionState) = ProviderReq
 @Serializable private data class ReportListResult(val reports: List<TestReport>)
 @Serializable private data class TestExportRequest(val test: AmooTest)
 @Serializable private data class TestExportResult(val fileName: String, val source: String)
-@Serializable private data class McpStatusResult(val available: Boolean, val transport: String, val arguments: List<String>)
 
 /**
  * Owns [StudioState] and performs everything the reducer cannot: RPC calls, files, preferences and the
@@ -300,9 +299,7 @@ internal class StudioController(
 			StudioEvent.RevealLogs -> revealLogs()
 			StudioEvent.SaveTest -> saveTest(forcePicker = state.value.testPath == null)
 			StudioEvent.SaveTestAs -> saveTest(forcePicker = true)
-			StudioEvent.CopyMcpConfiguration -> copyMcpConfiguration()
 			StudioEvent.CopyInstallCommands -> copyInstallCommands()
-			StudioEvent.RefreshMcpStatus -> refreshMcpStatus()
 			is StudioEvent.SaveProvider -> if (providerSaveAllowed) saveProvider(event.profile)
 			StudioEvent.RetryProviderApiKeys -> loadApiKeys()
 			is StudioEvent.RetryProviderApiKeySave -> if (providerSaveAllowed) saveProvider(providerToSave)
@@ -313,7 +310,6 @@ internal class StudioController(
 			is StudioEvent.SelectSection -> when (event.section) {
 				StudioSection.Devices -> if (state.value.devices.isEmpty()) refreshDevices()
 				StudioSection.Reports -> if (state.value.reports.isEmpty()) refreshReports()
-				StudioSection.Settings -> if (state.value.mcpStatus == McpStatus.Unknown) refreshMcpStatus()
 				else -> Unit
 			}
 			StudioEvent.RefreshReports -> refreshReports()
@@ -432,25 +428,6 @@ internal class StudioController(
 			.onFailure { state.value = state.value.reduce(StudioEvent.ShowNotice("Could not save test: ${it.message}", NoticeTone.Error)) }
 	}
 
-	private fun copyMcpConfiguration() {
-		val executable = runCatching { host.locateAmoo() }.getOrElse {
-			state.value = state.value.reduce(StudioEvent.ShowNotice("Could not locate Amoo: ${it.message}", NoticeTone.Error))
-			return
-		}
-		val configuration = """
-			{
-			  "mcpServers": {
-			    "amoo": {
-			      "command": ${json.encodeToString(executable)},
-			      "args": ["mcp", "serve"]
-			    }
-			  }
-			}
-		""".trimIndent()
-		Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(configuration), null)
-		state.value = state.value.reduce(StudioEvent.ShowNotice("MCP configuration copied", NoticeTone.Success))
-	}
-
 	private fun copyInstallCommands() {
 		val commands = "$AMOO_HOMEBREW_TAP_COMMAND\n$AMOO_HOMEBREW_TRUST_COMMAND\n$AMOO_HOMEBREW_INSTALL_COMMAND"
 		Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(commands), null)
@@ -493,20 +470,6 @@ internal class StudioController(
 		reader.join(5_000)
 		val exitCode = process.exitValue()
 		if (exitCode != 0) throw IllegalStateException("${command.joinToString(" ")} failed (exit $exitCode): ${output.trim().takeLast(500)}")
-	}
-
-	private fun refreshMcpStatus() = scope.launch {
-		if (!state.value.connection.supports("mcp.status")) {
-			state.value = state.value.reduce(StudioEvent.McpStatusFailed("The connected Amoo version does not support MCP diagnostics"))
-			return@launch
-		}
-		state.value = state.value.reduce(StudioEvent.RefreshMcpStatus)
-		runCatching { json.decodeFromJsonElement<McpStatusResult>(call("mcp.status")) }
-			.onSuccess { result ->
-				state.value = if (result.available) state.value.reduce(StudioEvent.McpStatusLoaded(result.transport, result.arguments))
-				else state.value.reduce(StudioEvent.McpStatusFailed("Amoo MCP is unavailable"))
-			}
-			.onFailure { state.value = state.value.reduce(StudioEvent.McpStatusFailed("MCP readiness check failed: ${it.message}")) }
 	}
 
 	private fun sendChat() {

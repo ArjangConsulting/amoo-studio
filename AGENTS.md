@@ -6,7 +6,7 @@ This is the canonical operating guide for humans and coding agents working in th
 ## Mission
 
 Amoo Studio is a Compose Multiplatform desktop client for the Swift Amoo mobile-testing engine.
-Keep the GUI presentation-only: device automation, MCP tools, model providers, sessions, reports,
+Keep the GUI presentation-only: device automation, model providers, sessions, reports,
 and companion lifecycle belong in Amoo and are reached through `amoo studio serve`.
 
 ## Architecture

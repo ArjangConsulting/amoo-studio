@@ -1,7 +1,7 @@
 # Amoo Studio
 
 A pure Compose Multiplatform desktop client powered by the bundled Swift `amoo` executable.
-Studio owns presentation state only; device control, sessions, MCP tools, and model integration
+Studio owns presentation state only; device control, sessions, and model integration
 remain in Amoo.
 
 Amoo Studio supports macOS and Linux. macOS hosts can run iOS and Android workflows; Linux hosts
@@ -68,5 +68,5 @@ Content-Length-framed stdio. The transport comes from the versioned
 
 ## Architecture
 
-Studio is a presentation client. It must not execute `adb`, `xcrun`, Ollama, or MCP tools itself.
+Studio is a presentation client. It must not execute `adb`, `xcrun`, or Ollama itself.
 See [Architecture.md](Architecture.md) for repository and release boundaries.

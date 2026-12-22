@@ -38,21 +38,6 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 		SectionCard("Appearance", Modifier.fillMaxWidth(), description = "Choose how Amoo Studio follows your desktop appearance.") {
 			ThemeModeSelector(state.themeMode.toKmpThemeMode(), { onEvent(StudioEvent.ChangeThemeMode(it.toStudioThemeMode())) })
 		}
-		SectionCard("Amoo MCP", Modifier.fillMaxWidth(), description = "Add Amoo to Claude Desktop, Claude Code, Cursor, or another MCP client. The generated configuration runs `amoo mcp serve` over stdio; Studio never proxies tool traffic.") {
-			CheckStatusRow(
-				status = when (val status = state.mcpStatus) {
-					McpStatus.Unknown -> CheckStatus.Idle
-					McpStatus.Checking -> CheckStatus.Checking
-					is McpStatus.Ready -> CheckStatus.Success("Ready · ${status.transport} · amoo ${status.arguments.joinToString(" ")}")
-					is McpStatus.Unavailable -> CheckStatus.Failure(status.reason)
-				},
-				labels = CheckStatusLabels(idle = "MCP readiness has not been checked.", checking = "Checking MCP readiness…"),
-			)
-			FlowLayout {
-				PrimaryButton("Copy MCP configuration", { onEvent(StudioEvent.CopyMcpConfiguration) }, enabled = state.mcpStatus is McpStatus.Ready)
-				SecondaryButton("Check again", { onEvent(StudioEvent.RefreshMcpStatus) }, enabled = state.connection.supports("mcp.status") && state.mcpStatus !is McpStatus.Checking)
-			}
-		}
 		SectionCard("Diagnostics", Modifier.fillMaxWidth(), description = "Studio keeps a rotating log of its own activity and Amoo's connection. Attach it to bug reports; it never contains API keys or chat text.") {
 			SecondaryButton("Reveal logs", { onEvent(StudioEvent.RevealLogs) })
 		}

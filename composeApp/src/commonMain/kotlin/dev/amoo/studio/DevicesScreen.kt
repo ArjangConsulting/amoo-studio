@@ -19,6 +19,7 @@ import io.github.maniramezan.kmpcomponents.SelectableCard
 import io.github.maniramezan.kmpcomponents.StatusTone
 import io.github.maniramezan.kmpcomponents.ThemeDialog
 import io.github.maniramezan.kmpcomponents.ThemeDialogAction
+import io.github.maniramezan.kmpcomponents.ThemeDialogActionEmphasis
 import io.github.maniramezan.kmpcomponents.ThemeHorizontalDivider
 import io.github.maniramezan.kmpcomponents.ThemeSingleChoiceSegmentedButtonRow
 import io.github.maniramezan.kmpcomponents.ThemeTextButton
@@ -70,7 +71,7 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 		title = "Create simulator or emulator",
 		onDismissRequest = { onEvent(StudioEvent.CancelCreateDevice) },
 		confirmAction = ThemeDialogAction("Create", { onEvent(StudioEvent.ConfirmCreateDevice) }, enabled = form.name.isNotBlank() && form.runtime.isNotBlank() && form.deviceType.isNotBlank()),
-		dismissAction = ThemeDialogAction("Cancel", { onEvent(StudioEvent.CancelCreateDevice) }),
+		dismissAction = ThemeDialogAction("Cancel", { onEvent(StudioEvent.CancelCreateDevice) }, emphasis = ThemeDialogActionEmphasis.TEXT),
 	) {
 		val platforms = TestPlatform.entries.filter(state.hostPlatform::supports)
 		ThemeSingleChoiceSegmentedButtonRow(platforms.map { it.label }, platforms.indexOf(form.platform), { onEvent(StudioEvent.ChangeCreateDevicePlatform(platforms[it])) })

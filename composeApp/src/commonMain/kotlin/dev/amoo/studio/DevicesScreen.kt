@@ -1,8 +1,6 @@
 package dev.amoo.studio
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -10,11 +8,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.unit.dp
 import io.github.maniramezan.kmpcomponents.FlowLayout
 import io.github.maniramezan.kmpcomponents.FormTextField
 import io.github.maniramezan.kmpcomponents.InlineProgressIndicator
 import io.github.maniramezan.kmpcomponents.PrimaryButton
+import io.github.maniramezan.kmpcomponents.ScrollableForm
 import io.github.maniramezan.kmpcomponents.SecondaryButton
 import io.github.maniramezan.kmpcomponents.SectionHeader
 import io.github.maniramezan.kmpcomponents.SelectableCard
@@ -35,7 +33,7 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 	val canBuild = state.connection.supports("apps.buildInstallRun")
 	val canReinstall = state.connection.supports("apps.reinstallRun")
 	val canResetData = state.connection.supports("apps.resetData")
-	Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(MaterialTheme.kmpSpacing.medium)) {
+	ScrollableForm(contentPadding = PaddingValues(bottom = MaterialTheme.kmpSpacing.extraLarge), verticalArrangement = Arrangement.spacedBy(MaterialTheme.kmpSpacing.medium)) {
 		FlowLayout {
 			PrimaryButton("Refresh devices", { onEvent(StudioEvent.RefreshDevices) }, enabled = canListDevices && state.deviceOperation is DeviceOperation.Idle)
 			SecondaryButton("Create device", { onEvent(StudioEvent.RequestCreateDevice) }, enabled = state.connection.supports("devices.create") && state.deviceOperation is DeviceOperation.Idle)
@@ -64,7 +62,6 @@ import io.github.maniramezan.kmpcomponents.kmpSpacing
 		}
 		if (selected != null && !state.hostPlatform.supports(selected.platform)) Text("${selected.platform.label} workflows require macOS. Amoo Studio on ${state.hostPlatform.label} supports Android targets.", color = MaterialTheme.colorScheme.error)
 		state.lastBuildArtifact?.let { Text("Last artifact: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-		Spacer(Modifier.height(16.dp))
 	}
 }
 

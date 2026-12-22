@@ -1,8 +1,6 @@
 package dev.amoo.studio
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -18,6 +16,7 @@ import io.github.maniramezan.kmpcomponents.MenuPicker
 import io.github.maniramezan.kmpcomponents.NoticeCard
 import io.github.maniramezan.kmpcomponents.PrimaryButton
 import io.github.maniramezan.kmpcomponents.ProviderConfigurationForm
+import io.github.maniramezan.kmpcomponents.ScrollableForm
 import io.github.maniramezan.kmpcomponents.ProviderConfigurationLabels
 import io.github.maniramezan.kmpcomponents.ProviderConfigurationMode
 import io.github.maniramezan.kmpcomponents.ProviderConfigurationState
@@ -34,7 +33,7 @@ import io.github.maniramezan.kmpcomponents.isValid
 import io.github.maniramezan.kmpcomponents.kmpSpacing
 
 @Composable internal fun SettingsContent(state: StudioState, onEvent: (StudioEvent) -> Unit) {
-	Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(MaterialTheme.kmpSpacing.large)) {
+	ScrollableForm(contentPadding = PaddingValues(MaterialTheme.kmpSpacing.none), verticalArrangement = Arrangement.spacedBy(MaterialTheme.kmpSpacing.large)) {
 		SectionCard("Appearance", Modifier.fillMaxWidth(), description = "Choose how Amoo Studio follows your desktop appearance.") {
 			ThemeModeSelector(state.themeMode.toKmpThemeMode(), { onEvent(StudioEvent.ChangeThemeMode(it.toStudioThemeMode())) })
 		}

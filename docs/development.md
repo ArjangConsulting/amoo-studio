@@ -73,7 +73,7 @@ provider preferences contain only profile metadata. Keychain access runs on a se
 
 The shared UI uses KMPComponents for navigation, confirmation dialogs, pane splitting, screenshot
 zoom, provider configuration and secret visibility, theme selection, selection cards, notices,
-disclosures, progress, buttons, and form fields. Conversation rendering uses `ChatLog` and
+disclosures, progress, buttons, form fields, and scrollable forms. Conversation rendering uses `ChatLog` and
 `ChatComposer`; agent execution details have their own Run activity segment. Provider drafts live in
 `StudioState`, and shared controls emit `StudioEvent` actions. Generated source copying uses
 `CopyButton` for clipboard feedback. App-specific code retains protocol readiness, approvals,

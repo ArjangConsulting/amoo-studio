@@ -8,6 +8,11 @@ on:
   # workflows, so it dispatches CI on main itself.
   workflow_dispatch:
 
+# A newer push to the same branch or pull request makes the earlier run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   ORG_GRADLE_PROJECT_useLocalCodeEditor: "true"
   ORG_GRADLE_PROJECT_localCodeEditorPath: ${{ github.workspace }}/.ci/kmp-code-editor

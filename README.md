@@ -18,7 +18,7 @@ on the same machine.
 
 | Platform | Package | Requirements |
 | --- | --- | --- |
-| macOS | `.dmg` or `.pkg` | Apple Silicon, macOS 15 or later |
+| macOS | `.dmg` or `.pkg` | Apple Silicon, macOS 26 or later |
 | Linux | `.deb` | x64, a running Secret Service and `libsecret-tools` (`sudo apt install libsecret-tools`) for provider API keys; Android workflows only |
 
 Each release lists `SHA256SUMS`; verify a download with `shasum -a 256 -c SHA256SUMS`. Studio keeps

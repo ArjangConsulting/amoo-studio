@@ -117,7 +117,7 @@ compose.desktop {
 			macOS {
 				bundleID = "dev.amoo.studio"
 				appCategory = "public.app-category.developer-tools"
-				minimumSystemVersion = "15.0"
+				minimumSystemVersion = "26.0"
 				iconFile.set(project.file("app-resources/icon.icns"))
 			}
 			linux {

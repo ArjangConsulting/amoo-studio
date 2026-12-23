@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, ubuntu-24.04]
+        os: [macos-26, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,8 +48,7 @@ jobs:
           path: composeApp/build/reports/kover/report.xml
 
   protocol-smoke:
-    # Linux, not macOS: Amoo's macOS build links libswiftCompatibilitySpan.dylib from the OS, which the
-    # macos-15 runner lacks, while the static Linux build runs anywhere and speaks the same protocol.
+    # Linux: the static Amoo build speaks the same protocol as the macOS one, and Linux runners start sooner.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,7 +70,7 @@ jobs:
         run: python3 scripts/studio-protocol-smoke.py --amoo "$RUNNER_TEMP/amoo/amoo"
 
   package-macos:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -1,12 +1,12 @@
 [versions]
-kotlin = "2.4.21"
-compose = "1.12.2"
+kotlin = "2.5.0"
+compose = "1.13.0"
 coroutines = "1.11.0"
 serialization = "1.13.0"
 kover = "0.9.11"
 kmp-components = "0.6.0"
 credential-keychain = "0.1.1"
-testcommons = "0.3.0"
+testcommons = "0.6.0"
 process-rpc = "0.2.0"
 # Test-only: must match the release the compose version resolves (see :composeApp:dependencyInsight on desktopTestRuntimeClasspath).
 navigationevent = "1.1.0"
